@@ -64,6 +64,7 @@ class LinkTrailOptions {
     this.autoHandleLinks = true,
     this.requireConsent = true,
     this.clickTokenSource = LinkTrailClickTokenSource.pasteButton,
+    this.autoTrackAppOpen = false,
   });
 
   final bool logEnabled;
@@ -73,10 +74,11 @@ class LinkTrailOptions {
 
   /// Your **custom** link domains (e.g. `go.acme.com`), forwarded to both
   /// native SDKs. [LinkTrail.handleDeepLink] and the automatic link capture
-  /// only claim `https` links on `linktrail.io` (or a subdomain) or on one of
-  /// these hosts (or a subdomain); any other URL (`mailto:`, OAuth callbacks,
+  /// only claim `https` links on `linktrail.io`, `lktr.cc` or one of these
+  /// hosts (or a subdomain of any); any other URL (`mailto:`, OAuth callbacks,
   /// `myapp://settings`) is ignored, makes no network call and does not reach
-  /// [LinkTrail.onError]. Links on `*.linktrail.io` need no entry. Entries are
+  /// [LinkTrail.onError]. Links on `*.linktrail.io` and
+  /// `*.lktr.cc` need no entry. Entries are
   /// normalised natively (scheme, path and port dropped, lowercased); invalid
   /// ones are ignored with a warning.
   final List<String> linkDomains;
@@ -106,6 +108,12 @@ class LinkTrailOptions {
   /// clipboard. Ignored on Android (Play Install Referrer).
   final LinkTrailClickTokenSource clickTokenSource;
 
+  /// Reports each app open (the cold start and every return to the foreground)
+  /// so retention counts users who come back without a link. At most one
+  /// request per 15 minutes, only with tracking consent. Default `false`:
+  /// nothing is sent.
+  final bool autoTrackAppOpen;
+
   Map<String, Object?> toMap() => {
     'logEnabled': logEnabled,
     'logLevel': logLevel.name,
@@ -116,6 +124,7 @@ class LinkTrailOptions {
     'autoHandleLinks': autoHandleLinks,
     'requireConsent': requireConsent,
     'clickTokenSource': clickTokenSource.name,
+    'autoTrackAppOpen': autoTrackAppOpen,
   };
 }
 

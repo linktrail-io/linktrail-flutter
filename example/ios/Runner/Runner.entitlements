@@ -5,6 +5,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:kick.linktrail.io</string>
+		<string>applinks:kick.lktr.cc</string>
 	</array>
 </dict>
 </plist>

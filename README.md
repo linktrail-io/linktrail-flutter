@@ -6,7 +6,7 @@ LinkTrail SDKs — package `linktrail_flutter`, entry point `LinkTrail`. Wraps t
 [iOS](https://github.com/linktrail-io/ios-sdk) SDKs, exposing one Dart API across both platforms.
 
 - **Package:** [`linktrail_flutter`](https://pub.dev/packages/linktrail_flutter) (pub.dev) · **Android:** minSdk 26 · **iOS:** 15+
-- **Native SDKs wrapped:** `io.linktrail:sdk` (Maven Central) · `LinkTrailSDK` (CocoaPods)
+- **Native SDKs wrapped:** `io.linktrail:sdk` (Maven Central) · `LinkTrailSDK` (bundled for CocoaPods builds; fetched from GitHub by Swift Package Manager)
 
 ## Install
 
@@ -18,11 +18,12 @@ or add it to your app's `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  linktrail_flutter: ^0.2.0
+  linktrail_flutter: ^0.3.0
 ```
 
 Then `flutter pub get`. The native SDKs are pulled in automatically — no manual Gradle or CocoaPods
-edits needed. On iOS run `pod install` in `ios/` (or let `flutter run` do it).
+edits needed. On iOS run `pod install` in `ios/` (or let `flutter run` do it). If your `Podfile` has its own
+`pod 'LinkTrailSDK'` line, remove it.
 
 Platform minimums the SDK requires — set them if your app targets lower:
 
@@ -112,6 +113,12 @@ different options shuts the previous native instance down (its pending work is c
 replaces it. Your Dart stream subscriptions stay valid: the plugin re-registers its native
 callbacks on every `configure`.
 
+### App opens and event names
+
+Set `LinkTrailOptions(autoTrackAppOpen: true)` to report app opens for retention (default `false`; at most
+one per 15 minutes, only with consent). `LinkTrailEvents` has the recommended names for `trackEvent`, such
+as `LinkTrailEvents.signUp`; any other name still works.
+
 ### Testing
 
 `LinkTrail.resetForTesting()` clears the native SDK state (install flag, cached attribution, saved
@@ -165,8 +172,8 @@ behavior). An explicit `setConsent(false)` still wins.
 
 ## `linkDomains` — custom link domains
 
-The SDK only claims `https` links on `linktrail.io` (or a subdomain) and on the hosts you list in
-`LinkTrailOptions.linkDomains` (or their subdomains). If your links use your own domain, list it:
+The SDK only claims `https` links on `linktrail.io` and `lktr.cc` (or their subdomains) and on the hosts you
+list in `LinkTrailOptions.linkDomains` (or their subdomains). If your links use your own domain, list it:
 
 ```dart
 await LinkTrail.configure(
@@ -179,6 +186,10 @@ Any other URL (`mailto:`, OAuth callbacks, `myapp://settings`) is ignored: `hand
 returns `false`, no request is made and `onError` does not fire, so route those yourself.
 Custom-scheme LinkTrail links (`myapp://slug`) are not handled; use the `https` link. Links on
 `*.linktrail.io` need no entry.
+
+**Links on `lktr.cc`** (`<label>.lktr.cc`, used by new workspaces) are built in from 0.3.0 and need no entry.
+On 0.1.x and 0.2.0, add `lktr.cc` to `linkDomains`, or upgrade. Declare the host in your app like any other
+link host.
 
 **Upgrading from 0.0.x:** an empty `linkDomains` no longer means "handle every link". If you relied
 on that with your own domain, list it:

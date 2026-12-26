@@ -7,6 +7,7 @@
       "backend_url": "https://backend.linktrail.io",
       "key_secret": "LINKTRAIL_KEY",
       "subdomain_host": "kick.linktrail.io",
+      "lktr_subdomain_host": "kick.lktr.cc",
       "custom_host": "link.kynxlabs.com",
       "override_backend": false,
       "backend_checks": { "earning": true, "reengagement_open_count": true, "events": true }

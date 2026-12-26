@@ -110,8 +110,8 @@ link types, custom and subdomain link overrides). All jobs run on GitHub-hosted 
 - **E2E config:** the unit tests in `e2e/tests`, a plan for every environment and the scripts'
   syntax. No secrets.
 - **Native SDK versions:** `scripts/check-native-versions.py` compares the pinned `LinkTrailSDK`
-  (podspec and Package.swift) and `io.linktrail:sdk` with the latest on CocoaPods trunk and Maven
-  Central and fails on an outdated pin (set the repository variable
+  (the bundled framework and Package.swift) and `io.linktrail:sdk` with the latest ios-sdk release tag
+  and Maven Central, checks that the bundled framework is identical to that release, and fails on an outdated pin (set the repository variable
   `NATIVE_VERSION_CHECK_STRICT=false` to only warn).
 - **Android:** an API 35 emulator on `ubuntu-latest` with KVM.
 - **iOS:** a simulator on `macos-latest`, same-repo pull requests and manual runs only.

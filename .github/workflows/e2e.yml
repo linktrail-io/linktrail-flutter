@@ -98,7 +98,8 @@ jobs:
         run: python3 -I -m unittest discover -s e2e/tests -v
       - name: Plan every environment
         run: |
-          for env in prod dev; do LINKTRAIL_ENV=$env python3 -I e2e/e2e-env.py plan >/dev/null; done
+          for env in prod dev; do E2E_HOST_VARIANT=legacy LINKTRAIL_ENV=$env python3 -I e2e/e2e-env.py plan >/dev/null; done
+          E2E_HOST_VARIANT=lktr LINKTRAIL_ENV=prod python3 -I e2e/e2e-env.py plan >/dev/null
       - name: Shell syntax
         run: bash -n e2e/run.sh && bash -n e2e/verify.sh
       - name: Install Maestro

@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'linktrail_flutter'
-  s.version          = '0.2.0'
+  s.version          = '0.3.0'
   s.summary          = 'A new Flutter plugin project.'
   s.description      = <<-DESC
 A new Flutter plugin project.
@@ -15,7 +15,10 @@ A new Flutter plugin project.
   s.source           = { :path => '.' }
   s.source_files = 'linktrail_flutter/Sources/linktrail_flutter/**/*'
   s.dependency 'Flutter'
-  s.dependency 'LinkTrailSDK', '~> 0.2.0'
+  # The native LinkTrail iOS SDK, bundled for apps that build with CocoaPods: trunk accepts no new
+  # versions, so it can't be a pod dependency. Update it with scripts/update-ios-sdk.sh, together with
+  # linktrail_flutter/Package.swift (Swift Package Manager builds fetch it from GitHub instead).
+  s.vendored_frameworks = 'Frameworks/LinkTrailSDK.xcframework'
   s.platform = :ios, '15.0'
 
   # Flutter.framework does not contain a i386 slice.

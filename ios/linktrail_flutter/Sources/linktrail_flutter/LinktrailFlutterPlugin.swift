@@ -223,7 +223,8 @@ public class LinktrailFlutterPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCy
       linkDomains: map["linkDomains"] as? [String] ?? [],
       autoTrackInstall: map["autoTrackInstall"] as? Bool ?? true,
       clickTokenSource: Self.parseClickTokenSource(map["clickTokenSource"] as? String),
-      requireConsent: map["requireConsent"] as? Bool ?? true
+      requireConsent: map["requireConsent"] as? Bool ?? true,
+      autoTrackAppOpen: map["autoTrackAppOpen"] as? Bool ?? false
     )
   }
 

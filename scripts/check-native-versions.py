@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """Compare the native SDK versions this plugin pins with the latest published ones.
 
-  iOS:     ios/linktrail_flutter.podspec  s.dependency 'LinkTrailSDK', '~> X'  vs CocoaPods trunk
-           ios/linktrail_flutter/Package.swift  ios-sdk from: "X"  (must match the podspec pin)
+  iOS:     ios/Frameworks/LinkTrailSDK.version  (the bundled framework)  vs the ios-sdk release tags
+           ios/linktrail_flutter/Package.swift  ios-sdk from: "X"  (must match the bundled framework)
   Android: android/build.gradle.kts  io.linktrail:sdk:X  vs Maven Central
 
 Exit 0 when every pin is the latest. Otherwise prints each mismatch and exits 1, or, with
 --warn-only, prints GitHub ::warning annotations and exits 0. Network errors are reported as
 warnings and never fail the run in --warn-only mode.
 """
-import json
 import re
+import subprocess
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TRUNK = "https://trunk.cocoapods.org/api/v1/pods/LinkTrailSDK"
+IOS_REPO = "https://github.com/linktrail-io/ios-sdk.git"
 MAVEN = "https://repo1.maven.org/maven2/io/linktrail/sdk/maven-metadata.xml"
 
 
@@ -36,9 +36,10 @@ def pin(path, pattern):
     return m.group(1) if m else None
 
 
-def latest_pod():
-    data = json.loads(fetch(TRUNK))
-    return max((v["name"] for v in data["versions"]), key=vkey)
+def latest_ios():
+    refs = subprocess.run(["git", "ls-remote", "--tags", "--refs", IOS_REPO],
+                          check=True, capture_output=True, text=True, timeout=60).stdout
+    return max(re.findall(r"refs/tags/(\d+(?:\.\d+)+)$", refs, re.M), key=vkey)
 
 
 def latest_maven():
@@ -51,8 +52,8 @@ def main():
     warn_only = "--warn-only" in sys.argv
     problems = []
     checks = [
-        ("iOS podspec LinkTrailSDK", pin("ios/linktrail_flutter.podspec", r"dependency\s+'LinkTrailSDK',\s*'[~>=\s]*([\d.]+)'"), latest_pod),
-        ("iOS Package.swift ios-sdk", pin("ios/linktrail_flutter/Package.swift", r"ios-sdk\.git\",\s*(?:\.\w+\()?from:\s*\"([\d.]+)\""), latest_pod),
+        ("iOS bundled LinkTrailSDK", pin("ios/Frameworks/LinkTrailSDK.version", r"^([\d.]+)\s*$"), latest_ios),
+        ("iOS Package.swift ios-sdk", pin("ios/linktrail_flutter/Package.swift", r"ios-sdk\.git\",\s*(?:\.\w+\()?from:\s*\"([\d.]+)\""), latest_ios),
         ("Android io.linktrail:sdk", pin("android/build.gradle.kts", r"io\.linktrail:sdk:([\d.]+)"), latest_maven),
     ]
     cache = {}

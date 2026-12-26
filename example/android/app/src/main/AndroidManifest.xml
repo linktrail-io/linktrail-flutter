@@ -24,12 +24,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- LinkTrail App Links: kick.linktrail.io -->
+            <!-- LinkTrail App Links: kick.linktrail.io and kick.lktr.cc -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="kick.linktrail.io"/>
+                <data android:scheme="https" android:host="kick.lktr.cc"/>
             </intent-filter>
             <!-- The e2e link hosts (e2e/e2e-env.json): the custom domain of each environment and the
                  dev subdomain. Not auto-verified; e2e/run.sh approves them for the app

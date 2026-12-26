@@ -6,6 +6,7 @@ SDKs' scripts/e2e-env.json) and e2e/e2e-flows.json (the one table of rows), plus
 from the environment:
 
   LINKTRAIL_ENV                 prod | dev (empty = default_environment; test = dev)
+  E2E_HOST_VARIANT              legacy (default) | lktr: subdomain links on lktr.cc (prod only)
   E2E_CUSTOM_LINK               \\
   E2E_SUBDOMAIN_LINK             | each a full URL (https://<host>/<slug>) or a bare slug;
   E2E_CUSTOM_PROBLISTIC_LINK     | empty = the slot's default slug on the environment's host
@@ -233,6 +234,13 @@ def resolve(environ=None, config=CONFIG) -> dict:
     cfg = load_config(config)
     name, requested = resolve_environment(cfg, environ.get("LINKTRAIL_ENV", ""))
     env = cfg["environments"][name]
+    variant = (environ.get("E2E_HOST_VARIANT") or "").strip() or "legacy"
+    if variant not in ("legacy", "lktr"):
+        raise TargetError("E2E_HOST_VARIANT must be legacy or lktr")
+    if variant == "lktr":
+        if not env.get("lktr_subdomain_host"):
+            raise TargetError(f"E2E_HOST_VARIANT=lktr: '{name}' has no lktr_subdomain_host (use prod)")
+        env["subdomain_host"] = env["lktr_subdomain_host"]  # cfg is freshly loaded for this call
     voucher = (environ.get("E2E_EXPECT_VOUCHER") or "").strip() or cfg["expect"]["voucher"]
     if not _VOUCHER.fullmatch(voucher):
         raise TargetError(f"E2E_EXPECT_VOUCHER: '{voucher}' must be a voucher code (letters, digits, '-' or '_')")

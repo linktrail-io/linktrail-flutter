@@ -274,6 +274,7 @@ class LinktrailFlutterPlugin :
             autoTrackInstall = map["autoTrackInstall"] as? Boolean ?: true,
             // clickTokenSource is iOS-only (Play Install Referrer on Android) — ignored here.
             requireConsent = map["requireConsent"] as? Boolean ?: true,
+            autoTrackAppOpen = map["autoTrackAppOpen"] as? Boolean ?: false,
         )
     }
 

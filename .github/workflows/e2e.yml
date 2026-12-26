@@ -30,6 +30,11 @@ on:
         type: choice
         options: [prod, dev]
         default: prod
+      host_variant:
+        description: "Subdomain host (lktr is prod only)"
+        type: choice
+        options: [legacy, lktr]
+        default: legacy
       link_types:
         description: "Link-type matrix: all, none, or a comma list (general,partner)"
         type: string
@@ -51,6 +56,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  E2E_HOST_VARIANT: ${{ inputs.host_variant || 'legacy' }}
   FLUTTER_VERSION: "3.44.5"
   LINKTRAIL_ENV: ${{ inputs.environment || vars.E2E_ENV || 'prod' }}
   E2E_LINK_TYPES: ${{ inputs.link_types || vars.E2E_LINK_TYPES || 'all' }}
@@ -76,6 +82,8 @@ jobs:
           else
             python3 -I scripts/check-native-versions.py --warn-only
           fi
+      - name: The bundled iOS SDK is the published one
+        run: bash scripts/update-ios-sdk.sh --check
 
   # The e2e tables and rules on their own: the env table, the row plan and the backend rules
   # (e2e/tests), plus the runner scripts' and the Maestro flows' syntax. Needs no secrets, so it
@@ -90,7 +98,8 @@ jobs:
         run: python3 -I -m unittest discover -s e2e/tests -v
       - name: Plan every environment
         run: |
-          for env in prod dev; do LINKTRAIL_ENV=$env python3 -I e2e/e2e-env.py plan >/dev/null; done
+          for env in prod dev; do E2E_HOST_VARIANT=legacy LINKTRAIL_ENV=$env python3 -I e2e/e2e-env.py plan >/dev/null; done
+          E2E_HOST_VARIANT=lktr LINKTRAIL_ENV=prod python3 -I e2e/e2e-env.py plan >/dev/null
       - name: Shell syntax
         run: bash -n e2e/run.sh && bash -n e2e/verify.sh
       - name: Install Maestro

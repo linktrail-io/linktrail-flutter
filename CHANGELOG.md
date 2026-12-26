@@ -1,3 +1,19 @@
+## 0.3.0
+
+Wraps the native 0.3.0 SDKs (iOS `LinkTrailSDK 0.3.0`, Android `io.linktrail:sdk:0.3.0`).
+
+- **The iOS SDK now ships inside the plugin for CocoaPods builds.** CocoaPods stopped accepting new
+  versions on 2 December 2026, so `LinkTrailSDK` is no longer a separate pod. Run `pod install` after
+  upgrading, and remove any `pod 'LinkTrailSDK'` line of your own. Swift Package Manager builds still
+  fetch it from GitHub.
+- **Links on `lktr.cc` are built in**, next to `linktrail.io`: no `linkDomains` entry is needed. Your app
+  must list its host (`<label>.lktr.cc`) in Associated Domains and in its App Links intent filter.
+- New option `autoTrackAppOpen` (default `false`): reports app opens for retention, at most once per 15
+  minutes and only with tracking consent.
+- `LinkTrailEvents`: recommended event names for `trackEvent`. Any other name still works.
+- Native fixes: links whose slug is only whitespace or holds a control character are no longer claimed,
+  and a malformed field in a server response no longer fails the response or makes up a value.
+
 ## 0.2.0
 
 Wraps the native 0.2.0 SDKs: iOS `LinkTrailSDK ~> 0.2.0` (CocoaPods and SPM

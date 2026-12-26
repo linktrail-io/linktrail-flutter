@@ -55,6 +55,16 @@ class ConfigTests(unittest.TestCase):
 
 
 class ResolveTests(unittest.TestCase):
+    def test_lktr_variant_moves_only_the_subdomain_host(self):
+        legacy, short = env.resolve({}), env.resolve({"E2E_HOST_VARIANT": "lktr"})
+        self.assertEqual(legacy, env.resolve({"E2E_HOST_VARIANT": "legacy"}))
+        self.assertEqual(short, dict(legacy, SUBDOMAIN_HOST="kick.lktr.cc",
+                                     E2E_SUBDOMAIN_LINK="https://kick.lktr.cc/discounted-product",
+                                     E2E_SUBDOMAIN_PROBLISTIC_LINK="https://kick.lktr.cc/ios-problistic"))
+        for bad in ({"LINKTRAIL_ENV": "dev", "E2E_HOST_VARIANT": "lktr"}, {"E2E_HOST_VARIANT": "short"}):
+            with self.assertRaisesRegex(env.TargetError, "E2E_HOST_VARIANT"):
+                env.resolve(bad)
+
     def test_defaults_are_prod(self):
         v = env.resolve({})
         self.assertEqual(v["LINKTRAIL_ENV"], "prod")

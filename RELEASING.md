@@ -20,6 +20,9 @@
 
 ## Release steps
 
+For a new native SDK version, first run `bash scripts/update-ios-sdk.sh X.Y.Z` and set the same version in
+`ios/linktrail_flutter/Package.swift` and `android/build.gradle.kts`.
+
 1. On a branch, bump `version:` in `pubspec.yaml` and add a `## X.Y.Z` entry at the top of
    `CHANGELOG.md`. Open a PR to `main` and merge it.
 2. Tag the merge commit and push the tag:
